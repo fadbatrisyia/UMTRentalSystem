@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Off-Campus Student Rental House System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans antialiased text-gray-800">
+
+    <div id="loginPage" class="flex min-h-screen items-center justify-center bg-gradient-to-tr from-blue-900 to-indigo-700 p-4">
+        <div class="flex w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 hover:scale-[1.01]">
+            <div class="hidden w-1/2 bg-cover bg-center md:block" style="background-image: url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80');">
+                <div class="flex h-full flex-col justify-between bg-indigo-900/80 p-8 text-white">
+                    <div>
+                        <div class="flex items-center gap-2 font-bold text-xl tracking-wider text-indigo-200">
+                            <i class="fa-solid fa-graduation-cap"></i> UMT ACCOMMODATION
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-extrabold leading-tight tracking-tight">Sistem Pengurusan Rumah Sewa Luar Kampus</h1>
+                        <p class="mt-4 text-sm text-indigo-100/80 leading-relaxed">Platform bersepadu pemantauan rumah sewa, pendaftaran data penyewa pelajar, dan pengurusan sistem aduan kerosakan fizikal.</p>
+                    </div>
+                    <p class="text-xs text-indigo-300/60">© 2026 Universiti Malaysia Terengganu. Hak Cipta Terpelihara.</p>
+                </div>
+            </div>
+            
+            <div class="w-full p-8 sm:p-12 md:w-1/2 flex flex-col justify-center">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900">Selamat Datang</h2>
+                    <p class="mt-1 text-sm text-gray-500">Sila pilih peranan anda untuk mengakses papan pemuka sistem.</p>
+                </div>
+
+                <div class="mb-6 grid grid-cols-2 gap-4">
+                    <div id="btnRoleAdmin" onclick="setRole('admin')" class="flex flex-col items-center justify-center rounded-xl border-2 border-indigo-600 bg-indigo-50/50 p-4 font-semibold text-indigo-600 transition-all cursor-pointer">
+                        <i class="fa-solid fa-user-shield text-2xl mb-2"></i>
+                        <span class="text-xs sm:text-sm">Staf Admin (UMT)</span>
+                    </div>
+                    <div id="btnRoleTenant" onclick="setRole('tenant')" class="flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 p-4 font-semibold text-gray-500 hover:bg-gray-50 transition-all cursor-pointer">
+                        <i class="fa-solid fa-user-graduate text-2xl mb-2"></i>
+                        <span class="text-xs sm:text-sm">Penyewa Pelajar</span>
+                    </div>
+                </div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600">ID Pengguna / No. Matrik</label>
+                            <div class="relative mt-1">
+                                <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                                <input type="text" id="username" value="admin" required class="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm font-medium text-gray-900 outline-none transition-all focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600">Kata Laluan Security</label>
+                            <div class="relative mt-1">
+                                <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                                <input type="password" value="••••••••" required class="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm font-medium text-gray-900 outline-none transition-all focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="mt-8 w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white shadow-lg shadow-indigo-600/30 transition-all hover:bg-indigo-700 active:scale-[0.98] cursor-pointer">
+                        Log Masuk Portal <i class="fa-solid fa-arrow-right-to-bracket ml-1 text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden min-h-screen flex-col md:flex-row">
+        <aside class="w-full bg-slate-900 text-slate-400 md:w-64 flex flex-col justify-between shrink-0 shadow-xl border-r border-slate-800">
+            <div>
+                <div class="flex items-center gap-3 p-6 border-b border-slate-800">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/40">
+                        <i class="fa-solid fa-building-user text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-white tracking-wide text-sm leading-tight">Sistem Sewa</div>
+                        <div class="text-[11px] font-medium text-indigo-400">Luar Kampus UMT</div>
+                    </div>
+                </div>
+
+                <div class="p-4 border-b border-slate-800/60 bg-slate-950/40">
+                    <div class="flex items-center gap-3">
+                        <div class="h-9 w-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 font-bold text-sm">
+                            <i class="fa-solid fa-circle-user text-xl"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <div id="currentUserDisplay" class="text-xs font-bold text-slate-200 truncate">Administrator</div>
+                            <div class="mt-0.5 flex"><span id="badgeRole" class="text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded font-semibold uppercase tracking-wider">Admin</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="p-4 space-y-1.5">
+                    <button id="nav-dashboard" onclick="switchTab('dashboard')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 transition-all cursor-pointer">
+                        <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i> Dashboard Utama
+                    </button>
+                    <button id="nav-house" onclick="switchTab('house')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-slate-800 hover:text-white transition-all cursor-pointer">
+                        <i class="fa-solid fa-house-laptop w-5 text-center text-base"></i> Maklumat Rumah
+                    </button>
+                    <button id="nav-tenant" onclick="switchTab('tenant')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-slate-800 hover:text-white transition-all cursor-pointer">
+                        <i class="fa-solid fa-users-gear w-5 text-center text-base"></i> Pengkalan Penyewa
+                    </button>
+                    <button id="nav-complaint" onclick="switchTab('complaint')" class="nav-btn flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-slate-800 hover:text-white transition-all cursor-pointer">
+                        <i class="fa-solid fa-screwdriver-wrench w-5 text-center text-base"></i> Log Aduan Kerosakan
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="logout()" class="flex w-full items-center gap-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 px-4 py-2.5 text-sm font-bold text-red-400 transition-all cursor-pointer">
+                    <i class="fa-solid fa-power-off w-5 text-center"></i> Log Keluar Sistem
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto max-h-screen">
+            <header class="flex items-center justify-between bg-white px-8 py-4 shadow-sm border-b border-gray-100">
+                <div class="flex flex-col">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Sistem Pengurusan Terpadu</span>
+                    <h2 id="pageTitle" class="text-xl font-extrabold text-gray-900 tracking-tight">Dashboard Utama</h2>
+                </div>
+                <div class="flex items-center gap-3 text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200/80 px-4 py-2 rounded-xl">
+                    <i class="fa-regular fa-calendar-days text-indigo-600 text-base"></i>
+                    <span id="currentDate">10 Jun 2026</span>
+                </div>
+            </header>
+
+            <div class="p-8 flex-1">
+                
+                <div id="view-dashboard" class="tab-content space-y-8">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="flex items-center justify-between rounded-2xl bg-white p-6 shadow-sm border border-gray-100/80 transition-all hover:shadow-md">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jumlah Rumah Sewa</p>
+                                <h3 id="statTotalHouse" class="mt-2 text-3xl font-black text-gray-900">0</h3>
+                                <p class="mt-1 text-xs text-gray-500 font-medium">Berdaftar dalam fail sistem</p>
+                            </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><i class="fa-solid fa-house-chimney text-xl"></i></div>
+                        </div>
+                        <div class="flex items-center justify-between rounded-2xl bg-white p-6 shadow-sm border border-gray-100/80 transition-all hover:shadow-md">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Penyewa Aktif</p>
+                                <h3 id="statActiveTenant" class="mt-2 text-3xl font-black text-gray-900">0</h3>
+                                <p class="mt-1 text-xs text-gray-500 font-medium">Pelajar UMT luar kampus</p>
+                            </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600"><i class="fa-solid fa-user-graduate text-xl"></i></div>
+                        </div>
+                        <div class="flex items-center justify-between rounded-2xl bg-white p-6 shadow-sm border border-gray-100/80 transition-all hover:shadow-md">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Aduan Aktif</p>
+                                <h3 id="statOpenComplaint" class="mt-2 text-3xl font-black text-gray-900">0</h3>
+                                <p class="mt-1 text-xs font-bold text-amber-600 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Menunggu Pembaikan</p>
+                            </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-bell-joke text-xl"></i></div>
+                        </div>
+                        <div class="flex items-center justify-between rounded-2xl bg-white p-6 shadow-sm border border-gray-100/80 transition-all hover:shadow-md">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Kekosongan Rumah</p>
+                                <h3 id="statVacantHouse" class="mt-2 text-3xl font-black text-green-600">0</h3>
+                                <p class="mt-1 text-xs text-gray-500 font-medium">Unit sedia untuk didiami</p>
+                            </div>
+                            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600"><i class="fa-solid fa-door-open text-xl"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                        <div class="lg:col-span-2 rounded-2xl bg-white p-6 shadow-sm border border-gray-100/80 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                                    <h4 class="font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-600"></i> Analisis Kadar Hunian Rumah</h4>
+                                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Kadar Semasa</span>
+                                </div>
+                                <div class="py-8 flex flex-col items-center justify-center text-center">
+                                    <div class="text-5xl font-black text-slate-800 tracking-tight" id="occupancyRate">0%</div>
+                                    <p class="mt-2 text-sm text-gray-500 max-w-sm">Nisbah peratusan kuota rumah sewa luar kampus UMT yang telah dihuni berbanding kuota unit fizikal yang tersedia.</p>
+                                </div>
+                            </div>
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <div class="flex justify-between text-xs font-bold text-slate-600">
+                                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-indigo-600 inline-block"></span>Dihuni Pelajar: <strong id="lblOccupiedCount">0</strong></span>
+                                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block"></span>Kosong: <strong id="lblVacantCount">0</strong></span>
+                                </div>
+                                <div class="h-3 w-full rounded-full bg-gray-200 overflow-hidden flex">
+                                    <div id="occupancyBar" class="bg-indigo-600 h-full transition-all duration-700" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 p-6 shadow-xl text-white flex flex-col justify-between">
+                            <div class="space-y-5">
+                                <h4 class="font-bold border-b border-slate-800 pb-3 text-sm uppercase tracking-wider text-slate-400">Pembangun Sistem (Kumpulan 3)</h4>
+                                <div class="space-y-4">
+                                    <div class="flex items-start gap-3 bg-slate-800/40 p-3 rounded-xl border border-slate-800/40">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400 font-bold text-xs">M1</div>
+                                        <div>
+                                            <h5 class="text-xs font-bold text-slate-200">NOUR HANIS NABILAH BINTI HASBULLAH</h5>
+                                            <p class="text-[10px] text-indigo-400 font-medium">Modul 1: Fail Maklumat Rumah Sewa</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3 bg-slate-800/40 p-3 rounded-xl border border-slate-800/40">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400 font-bold text-xs">M2</div>
+                                        <div>
+                                            <h5 class="text-xs font-bold text-slate-200">NURUL AIFA BINTI MOHD ADLAN</h5>
+                                            <p class="text-[10px] text-indigo-400 font-medium">Modul 2: Fail Pangkalan Data Penyewa</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3 bg-slate-800/40 p-3 rounded-xl border border-slate-800/40">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400 font-bold text-xs">M3</div>
+                                        <div>
+                                            <h5 class="text-xs font-bold text-slate-200">FADLIN BATRISYIA BINTI FADZLI IKHWAN</h5>
+                                            <p class="text-[10px] text-indigo-400 font-medium">Modul 3: Log Aduan Pembaikan Kerosakan</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-900 text-center text-[11px] font-medium text-slate-500">
+                                Jabatan Sains Komputer (FMT) UMT
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-house" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="relative w-full sm:max-w-xs">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                            <input type="text" oninput="renderHouseTable(this.value)" placeholder="Cari id atau lokasi rumah..." class="w-full rounded-xl border border-gray-300 py-2 pl-9 pr-4 text-sm font-medium text-gray-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10">
+                        </div>
+                        <button id="btnAddHouseAction" onclick="openAddHouseForm()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-indigo-600/10 hover:bg-indigo-700 active:scale-[0.98] transition-all cursor-pointer">
+                            <i class="fa-solid fa-circle-plus mr-1"></i> Tambah Fail Rumah
+                        </button>
+                    </div>
+
+                    <div id="houseFormContainer" class="hidden rounded-2xl bg-white p-6 shadow-md border border-gray-200/60 max-w-2xl transition-all">
+                        <h3 id="houseFormTitle" class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Daftar Fail Rumah Baru</h3>
+                        <form onsubmit="saveHouseData(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="hidden" id="house_id_index">
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">ID Rumah (Primary Key)</label>
+                                <input type="text" id="house_id" required placeholder="Contoh: RMH01" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">Kadar Sewa Bulanan (RM)</label>
+                                <input type="number" id="house_price" required step="0.01" placeholder="Contoh: 500.00" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-bold text-gray-500">Lokasi / Alamat Lengkap Fizikal</label>
+                                <input type="text" id="house_location" required placeholder="Contoh: Taman Tok Jembal, Kuala Nerus" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-bold text-gray-500">Fasiliti / Kemudahan Disediakan</label>
+                                <input type="text" id="house_facilities" required placeholder="Contoh: Wifi, Katil, Mesin Basuh, Peti Sejuk" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">Status Ketersediaan</label>
+                                <select id="house_availability" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                                    <option value="true">Kosong (Sedia Didiami)</option>
+                                    <option value="false">Penuh (Telah Dihuni)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-gray-100">
+                                <button type="button" onclick="toggleHouseForm(false)" class="rounded-lg bg-gray-100 hover:bg-gray-200 px-4 py-2 text-xs font-bold text-gray-600 cursor-pointer">Batal</button>
+                                <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white cursor-pointer">Simpan Rekod</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-gray-200/80">
+                                    <tr>
+                                        <th class="p-4">ID Rumah</th>
+                                        <th class="p-4">Lokasi & Alamat Utama</th>
+                                        <th class="p-4">Harga Sewa</th>
+                                        <th class="p-4">Fasiliti Penyediaan</th>
+                                        <th class="p-4">Status Kuota</th>
+                                        <th class="p-4 text-center">Operasi Kendalian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="houseTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-tenant" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="relative w-full sm:max-w-xs">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                            <input type="text" oninput="renderTenantTable(this.value)" placeholder="Cari nama atau id penyewa..." class="w-full rounded-xl border border-gray-300 py-2 pl-9 pr-4 text-sm font-medium text-gray-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10">
+                        </div>
+                        <button id="btnAddTenantAction" onclick="openAddTenantForm()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-indigo-600/10 hover:bg-indigo-700 active:scale-[0.98] transition-all cursor-pointer">
+                            <i class="fa-solid fa-user-plus mr-1"></i> Daftarkan Penyewa
+                        </button>
+                    </div>
+
+                    <div id="tenantFormContainer" class="hidden rounded-2xl bg-white p-6 shadow-md border border-gray-200/60 max-w-2xl transition-all">
+                        <h3 id="tenantFormTitle" class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Pendaftaran Penyewa Pelajar Baru</h3>
+                        <form onsubmit="saveTenantData(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="hidden" id="tenant_id_index">
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">ID / No Matrik Pelajar</label>
+                                <input type="text" id="tenant_id" required placeholder="Contoh: S76145" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">Nama Penuh Pelajar</label>
+                                <input type="text" id="tenant_name" required placeholder="Nama penuh mengikut kad matrik" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">No. Telefon Bimbit / Kontak</label>
+                                <input type="text" id="tenant_contact" required placeholder="Contoh: 013-9876543" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">No. Kad Pengenalan (IC)</label>
+                                <input type="text" id="tenant_ic" required placeholder="Contoh: 040511-11-4322" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-xs font-bold text-gray-500">Penempatan Rumah Sewa (Disertakan Fail Lokasi)</label>
+                                <select id="tenant_assigned_house" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                                    </select>
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-gray-100">
+                                <button type="button" onclick="toggleTenantForm(false)" class="rounded-lg bg-gray-100 hover:bg-gray-200 px-4 py-2 text-xs font-bold text-gray-600 cursor-pointer">Batal</button>
+                                <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white cursor-pointer">Simpan Profil</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-gray-200/80">
+                                    <tr>
+                                        <th class="p-4">No. Matrik Pelajar</th>
+                                        <th class="p-4">Nama Penuh Pelajar</th>
+                                        <th class="p-4">No. Telefon</th>
+                                        <th class="p-4">No. Kad Pengenalan</th>
+                                        <th class="p-4">ID Rumah Didiami</th>
+                                        <th class="p-4 text-center">Operasi Kendalian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tenantTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-complaint" class="tab-content hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500 font-medium">Log rekod keseluruhan kerosakan dan status semakan kerja-kerja pembaikan fizikal tapak.</p>
+                        <button onclick="openAddComplaintForm()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-indigo-600/10 hover:bg-indigo-700 active:scale-[0.98] transition-all cursor-pointer">
+                            <i class="fa-solid fa-pen-clip mr-1"></i> Buat Aduan Baru
+                        </button>
+                    </div>
+
+                    <div id="complaintFormContainer" class="hidden rounded-2xl bg-white p-6 shadow-md border border-gray-200/60 max-w-2xl transition-all">
+                        <h3 id="complaintFormTitle" class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Isi Borang Kesilapan / Kerosakan</h3>
+                        <form onsubmit="saveComplaintData(event)" class="mt-4 space-y-4">
+                            <input type="hidden" id="complaint_id_index">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500">ID Pengadu (No Matrik Anda)</label>
+                                    <input type="text" id="complaint_tenant_id" required placeholder="Masukkan No Matrik Pelajar" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500">Kategori Kerosakan / Aduan</label>
+                                    <select id="complaint_type" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600">
+                                        <option value="Sistem Paip / Plumbing">Sistem Paip / Plumbing</option>
+                                        <option value="Sistem Pendawaian Elektrik">Sistem Pendawaian Elektrik</option>
+                                        <option value="Kerosakan Struktur Fizikal (Dinding/Atap)">Kerosakan Struktur Fizikal (Dinding/Atap)</option>
+                                        <option value="Masalah Perabot / Kelengkapan">Masalah Perabot / Kelengkapan</option>
+                                        <option value="Lain-lain Masalah Teknis">Lain-lain Masalah Teknis</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">Penjelasan Khusus / Detail Kerosakan</label>
+                                <textarea id="complaint_detail" required rows="3" placeholder="Sila terangkan kerosakan secara terperinci untuk memudahkan staf teknikal membuat analisa kerja..." class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium outline-none focus:border-indigo-600"></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                                <button type="button" onclick="toggleComplaintForm(false)" class="rounded-lg bg-gray-100 hover:bg-gray-200 px-4 py-2 text-xs font-bold text-gray-600 cursor-pointer">Batalkan Borang</button>
+                                <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white cursor-pointer">Hantar Log Aduan</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-gray-200/80">
+                                    <tr>
+                                        <th class="p-4">ID Log</th>
+                                        <th class="p-4">Tarikh Masuk</th>
+                                        <th class="p-4">Jenis Klasifikasi</th>
+                                        <th class="p-4">Deskripsi Kesalahan / Detail</th>
+                                        <th class="p-4">No. Matrik Pelapor</th>
+                                        <th class="p-4">Status Semasa</th>
+                                        <th class="p-4 text-center">Menu Kemaskini Staf</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 1. PEMBOLEHUBAH GLOBAL (Data diambil terus dari MySQL melalui Servlet API)
+        let houses = [];
+        let tenants = [];
+        let complaints = [];
+        let currentRole = "admin";
+
+        // 2. FUNGSI UTAMA: Ambil data dari Java Servlet (NetBeans Backend)
+        async function loadFromDatabase() {
+            try {
+                // Mengambil data Rumah dari HouseController
+                const resHouse = await fetch('HouseController');
+                houses = await resHouse.json();
+
+                // Mengambil data Penyewa dari TenantController
+                const resTenant = await fetch('TenantController');
+                tenants = await resTenant.json();
+
+                // Mengambil data Aduan dari ComplaintController
+                const resComplaint = await fetch('ComplaintController');
+                complaints = await resComplaint.json();
+
+                // Kemaskini statistik pada dashboard setelah data berjaya diambil
+                updateDashboardStats();
+            } catch (err) {
+                console.error("Gagal memuatkan data dari servlet backend: ", err);
+            }
+        }
+
+        // 3. FUNGSI PEMBANTU: Hantar data borang ke Servlet menggunakan POST
+        async function sendData(url, params) {
+            const formData = new URLSearchParams();
+            for (const key in params) {
+                formData.append(key, params[key]);
+            }
+            
+            // Menghantar request ke Java Backend
+            await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            });
+            
+            // Segarkan semula data lokal selepas operasi pangkalan data selesai
+            await loadFromDatabase();
+        }
+
+        // ================= FUNGSI LOGIK SISTEM (Kekal Sama Seperti Asal) =================
+
+        function setRole(role) {
+            currentRole = role;
+            const btnAdmin = document.getElementById('btnRoleAdmin');
+            const btnTenant = document.getElementById('btnRoleTenant');
+            if(role === 'admin') {
+                btnAdmin.className = "flex flex-col items-center justify-center rounded-xl border-2 border-indigo-600 bg-indigo-50/50 p-4 font-semibold text-indigo-600 transition-all cursor-pointer";
+                btnTenant.className = "flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 p-4 font-semibold text-gray-500 hover:bg-gray-50 transition-all cursor-pointer";
+                document.getElementById('username').value = "admin";
+            } else {
+                btnTenant.className = "flex flex-col items-center justify-center rounded-xl border-2 border-indigo-600 bg-indigo-50/50 p-4 font-semibold text-indigo-600 transition-all cursor-pointer";
+                btnAdmin.className = "flex flex-col items-center justify-center rounded-xl border-2 border-gray-200 p-4 font-semibold text-gray-500 hover:bg-gray-50 transition-all cursor-pointer";
+                document.getElementById('username').value = "s76145";
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('flex');
+            
+            const badge = document.getElementById('badgeRole');
+            const userDisplay = document.getElementById('currentUserDisplay');
+            
+            if(currentRole === 'admin') {
+                badge.innerText = "Admin";
+                badge.className = "text-[10px] bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded font-semibold uppercase tracking-wider";
+                userDisplay.innerText = "Administrator (Staf UMT)";
+                document.getElementById('btnAddHouseAction').classList.remove('hidden');
+                document.getElementById('btnAddTenantAction').classList.remove('hidden');
+            } else {
+                badge.innerText = "Penyewa Pelajar";
+                badge.className = "text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-semibold uppercase tracking-wider";
+                userDisplay.innerText = document.getElementById('username').value.toUpperCase() + " (Pelajar)";
+                document.getElementById('btnAddHouseAction').classList.add('hidden');
+                document.getElementById('btnAddTenantAction').classList.add('hidden');
+            }
+            
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ms-MY', options);
+            
+            loadFromDatabase();
+            switchTab('dashboard');
+        }
+
+        function logout() {
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('flex');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'bg-indigo-600');
+                btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+            });
+            
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('hover:bg-slate-800', 'hover:text-white');
+            activeBtn.classList.add('text-white', 'bg-indigo-600');
+            
+            const titles = { dashboard: "Dashboard Utama", house: "Pengurusan Fail Maklumat Rumah", tenant: "Pengurusan Pengkalan Data Penyewa", complaint: "Sistem Log Aduan Pembaikan" };
+            document.getElementById('pageTitle').innerText = titles[tabId];
+            
+            if(tabId === 'house') renderHouseTable();
+            if(tabId === 'tenant') renderTenantTable();
+            if(tabId === 'complaint') renderComplaintTable();
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('statTotalHouse').innerText = houses.length;
+            document.getElementById('statActiveTenant').innerText = tenants.length;
+            
+            const openCmp = complaints.filter(c => c.complaint_status !== 'Resolved').length;
+            document.getElementById('statOpenComplaint').innerText = openCmp;
+            
+            const vacantCount = houses.filter(h => h.availability === true || h.availability === "true").length;
+            document.getElementById('statVacantHouse').innerText = vacantCount;
+            
+            const occupiedCount = houses.length - vacantCount;
+            document.getElementById('lblOccupiedCount').innerText = occupiedCount + " Buah";
+            document.getElementById('lblVacantCount').innerText = vacantCount + " Buah";
+            
+            let rate = houses.length > 0 ? Math.round((occupiedCount / houses.length) * 100) : 0;
+            document.getElementById('occupancyRate').innerText = rate + "%";
+            document.getElementById('occupancyBar').style.width = rate + "%";
+        }
+
+        // ================= MODUL 1: RUMAH (Nour Hanis Nabilah) =================
+        function toggleHouseForm(show) {
+            const form = document.getElementById('houseFormContainer');
+            if(show) form.classList.remove('hidden');
+            else form.classList.add('hidden');
+        }
+
+        function openAddHouseForm() {
+            document.getElementById('houseFormTitle').innerText = "Tambah Rumah Baru";
+            document.getElementById('house_id_index').value = "";
+            document.getElementById('house_id').disabled = false;
+            document.getElementById('house_id').value = "";
+            document.getElementById('house_location').value = "";
+            document.getElementById('house_price').value = "";
+            document.getElementById('house_facilities').value = "";
+            toggleHouseForm(true);
+        }
+
+        async function saveHouseData(e) {
+            e.preventDefault();
+            const payload = {
+                house_id: document.getElementById('house_id').value,
+                location: document.getElementById('house_location').value,
+                rental_price: document.getElementById('house_price').value,
+                facilities: document.getElementById('house_facilities').value,
+                availability: document.getElementById('house_availability').value
+            };
+            await sendData('HouseController', payload);
+            toggleHouseForm(false);
+            renderHouseTable();
+        }
+
+        function editHouse(index) {
+            document.getElementById('houseFormTitle').innerText = "Kemaskini Butiran Rumah";
+            document.getElementById('house_id_index').value = index;
+            document.getElementById('house_id').value = houses[index].house_id;
+            document.getElementById('house_id').disabled = true; // Elak manipulasi primary key
+            document.getElementById('house_location').value = houses[index].location;
+            document.getElementById('house_price').value = houses[index].rental_price;
+            document.getElementById('house_facilities').value = houses[index].facilities;
+            document.getElementById('house_availability').value = houses[index].availability.toString();
+            toggleHouseForm(true);
+        }
+
+        async function deleteHouse(index) {
+            if(confirm("Adakah anda pasti mahu memadamkan rekod rumah ini?")) {
+                await sendData('HouseController', { action: 'delete', house_id: houses[index].house_id });
+                renderHouseTable();
+            }
+        }
+
+        function renderHouseTable(filter = "") {
+            const tbody = document.getElementById('houseTableBody');
+            tbody.innerHTML = "";
+            houses.forEach((h, index) => {
+                if(h.location.toLowerCase().includes(filter.toLowerCase()) || h.house_id.toLowerCase().includes(filter.toLowerCase())) {
+                    const statusBadge = h.availability === true || h.availability === "true" 
+                        ? `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Kosong (Tersedia)</span>`
+                        : `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">Penuh (Dihuni)</span>`;
+                    
+                    let actionButtons = `<td class="p-4 text-center text-gray-400 italic">Tiada Akses</td>`;
+                    if(currentRole === 'admin') {
+                        actionButtons = `
+                            <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                                <button onclick="editHouse(${index})" class="text-indigo-600 hover:text-indigo-900 font-semibold cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Ubah</button>
+                                <button onclick="deleteHouse(${index})" class="text-red-600 hover:text-red-900 font-semibold cursor-pointer"><i class="fa-solid fa-trash"></i> Padam</button>
+                            </td>`;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50 border-b border-gray-100">
+                            <td class="p-4 font-bold text-gray-900">${h.house_id}</td>
+                            <td class="p-4">${h.location}</td>
+                            <td class="p-4 font-medium text-slate-900">RM ${h.rental_price}</td>
+                            <td class="p-4 text-gray-500">${h.facilities}</td>
+                            <td class="p-4">${statusBadge}</td>
+                            ${actionButtons}
+                        </tr>`;
+                }
+            });
+        }
+
+        // ================= MODUL 2: PENYEWA (Nurul Aifa) =================
+        function toggleTenantForm(show) {
+            const form = document.getElementById('tenantFormContainer');
+            if(show) form.classList.remove('hidden');
+            else form.classList.add('hidden');
+        }
+
+        function openAddTenantForm() {
+            document.getElementById('tenantFormTitle').innerText = "Pendaftaran Penyewa Baru";
+            document.getElementById('tenant_id_index').value = "";
+            document.getElementById('tenant_id').disabled = false;
+            document.getElementById('tenant_id').value = "";
+            document.getElementById('tenant_name').value = "";
+            document.getElementById('tenant_contact').value = "";
+            document.getElementById('tenant_ic').value = "";
+            
+            const selectHouse = document.getElementById('tenant_assigned_house');
+            selectHouse.innerHTML = "";
+            houses.forEach(h => {
+                selectHouse.innerHTML += `<option value="${h.house_id}">${h.house_id} - ${h.location}</option>`;
+            });
+            toggleTenantForm(true);
+        }
+
+        async function saveTenantData(e) {
+            e.preventDefault();
+            const payload = {
+                tenant_id: document.getElementById('tenant_id').value,
+                name: document.getElementById('tenant_name').value,
+                contact_details: document.getElementById('tenant_contact').value,
+                identification: document.getElementById('tenant_ic').value,
+                assigned_house_id: document.getElementById('tenant_assigned_house').value
+            };
+            await sendData('TenantController', payload);
+            toggleTenantForm(false);
+            renderTenantTable();
+        }
+
+        function editTenant(index) {
+            document.getElementById('tenantFormTitle').innerText = "Kemaskini Maklumat Pelajar";
+            document.getElementById('tenant_id_index').value = index;
+            document.getElementById('tenant_id').value = tenants[index].tenant_id;
+            document.getElementById('tenant_id').disabled = true;
+            document.getElementById('tenant_name').value = tenants[index].name;
+            document.getElementById('tenant_contact').value = tenants[index].contact_details;
+            document.getElementById('tenant_ic').value = tenants[index].identification;
+            
+            const selectHouse = document.getElementById('tenant_assigned_house');
+            selectHouse.innerHTML = "";
+            houses.forEach(h => {
+                const selected = h.house_id === tenants[index].assigned_house_id ? "selected" : "";
+                selectHouse.innerHTML += `<option value="${h.house_id}" ${selected}>${h.house_id} - ${h.location}</option>`;
+            });
+            toggleTenantForm(true);
+        }
+
+        async function deleteTenant(index) {
+            if(confirm("Adakah anda pasti mahu mengeluarkan penyewa ini?")) {
+                await sendData('TenantController', { action: 'delete', tenant_id: tenants[index].tenant_id });
+                renderTenantTable();
+            }
+        }
+
+        function renderTenantTable(filter = "") {
+            const tbody = document.getElementById('tenantTableBody');
+            tbody.innerHTML = "";
+            tenants.forEach((t, index) => {
+                if(t.name.toLowerCase().includes(filter.toLowerCase()) || t.tenant_id.toLowerCase().includes(filter.toLowerCase())) {
+                    let actionButtons = `<td class="p-4 text-center text-gray-400 italic">Tiada Akses</td>`;
+                    if(currentRole === 'admin') {
+                        actionButtons = `
+                            <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                                <button onclick="editTenant(${index})" class="text-indigo-600 hover:text-indigo-900 font-semibold cursor-pointer"><i class="fa-solid fa-user-pen"></i> Edit</button>
+                                <button onclick="deleteTenant(${index})" class="text-red-600 hover:text-red-900 font-semibold cursor-pointer"><i class="fa-solid fa-user-minus"></i> Padam</button>
+                            </td>`;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50 border-b border-gray-100">
+                            <td class="p-4 font-bold text-gray-900">${t.tenant_id}</td>
+                            <td class="p-4 font-medium">${t.name}</td>
+                            <td class="p-4">${t.contact_details}</td>
+                            <td class="p-4 text-gray-500">${t.identification}</td>
+                            <td class="p-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded font-semibold text-[11px]"><i class="fa-solid fa-house"></i> ${t.assigned_house_id}</span></td>
+                            ${actionButtons}
+                        </tr>`;
+                }
+            });
+        }
+
+        // ================= MODUL 3: ADUAN (Fadlin Batrisyia) =================
+        function toggleComplaintForm(show) {
+            const form = document.getElementById('complaintFormContainer');
+            if(show) form.classList.remove('hidden');
+            else form.classList.add('hidden');
+        }
+
+        function openAddComplaintForm() {
+            document.getElementById('complaintFormTitle').innerText = "Borang Hantar Aduan Kerosakan Baru";
+            document.getElementById('complaint_id_index').value = "";
+            document.getElementById('complaint_tenant_id').value = currentRole === 'tenant' ? 'S76145' : '';
+            document.getElementById('complaint_detail').value = "";
+            toggleComplaintForm(true);
+        }
+
+        async function saveComplaintData(e) {
+            e.preventDefault();
+            const payload = {
+                complaint_type: document.getElementById('complaint_type').value,
+                complaint_detail: document.getElementById('complaint_detail').value,
+                submitting_tenant_id: document.getElementById('complaint_tenant_id').value
+            };
+            await sendData('ComplaintController', payload);
+            toggleComplaintForm(false);
+            renderComplaintTable();
+        }
+
+        async function updateStatus(index, newStatus) {
+            await sendData('ComplaintController', { action: 'updateStatus', complaint_id: complaints[index].complaint_id, complaint_status: newStatus });
+            renderComplaintTable();
+        }
+
+        async function deleteComplaint(index) {
+            if(confirm("Adakah anda ingin membuang fail log aduan ini?")) {
+                await sendData('ComplaintController', { action: 'delete', complaint_id: complaints[index].complaint_id });
+                renderComplaintTable();
+            }
+        }
+
+        function renderComplaintTable() {
+            const tbody = document.getElementById('complaintTableBody');
+            tbody.innerHTML = "";
+            complaints.forEach((c, index) => {
+                let statusStyle = "bg-amber-100 text-amber-800";
+                if(c.complaint_status === 'In Progress') statusStyle = "bg-blue-100 text-blue-800";
+                if(c.complaint_status === 'Resolved') statusStyle = "bg-green-100 text-green-800";
+
+                let actionMenu = "";
+                if(currentRole === 'admin') {
+                    actionMenu = `
+                        <td class="p-4 text-center space-y-1">
+                            <div class="flex flex-col gap-1 items-center">
+                                <select onchange="updateStatus(${index}, this.value)" class="bg-gray-50 border border-gray-300 text-[10px] rounded p-1 outline-none">
+                                    <option value="Pending" ${c.complaint_status==='Pending'?'selected':''}>Set Pending</option>
+                                    <option value="In Progress" ${c.complaint_status==='In Progress'?'selected':''}>Set In Progress</option>
+                                    <option value="Resolved" ${c.complaint_status==='Resolved'?'selected':''}>Set Resolved</option>
+                                </select>
+                                <button onclick="deleteComplaint(${index})" class="text-red-500 hover:text-red-700 font-bold text-[10px] mt-0.5 cursor-pointer"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+                            </div>
+                        </td>`;
+                } else {
+                    actionMenu = `
+                        <td class="p-4 text-center text-gray-400 italic">
+                            ${c.complaint_status === 'Pending' ? `<button onclick="deleteComplaint(${index})" class="text-red-500 hover:underline cursor-pointer">Batalkan</button>` : 'Dikunci'}
+                        </td>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-100">
+                        <td class="p-4 font-bold text-gray-900">${c.complaint_id}</td>
+                        <td class="p-4 whitespace-nowrap">${c.submission_date}</td>
+                        <td class="p-4 font-semibold text-slate-800">${c.complaint_type}</td>
+                        <td class="p-4 text-gray-500 max-w-xs break-words">${c.complaint_detail}</td>
+                        <td class="p-4 font-medium">${c.submitting_tenant_id}</td>
+                        <td class="p-4"><span class="${statusStyle} px-2.5 py-1 rounded-full font-bold text-[10px] uppercase tracking-wider">${c.complaint_status}</span></td>
+                        ${actionMenu}
+                    </tr>`;
+            });
+        }
+
+        // Cetus muatan data pangkalan data semasa halaman dibuka
+        window.onload = function() {
+            loadFromDatabase();
+        };
+    </script>
+</body>
+</html>
